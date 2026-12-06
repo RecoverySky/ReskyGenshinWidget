@@ -124,21 +124,24 @@ dotnet publish .\ReskyGenshinWidget.csproj `
 3. 安装 Inno Setup 并编译安装包；
 4. 生成带 `portable.mode` 的便携包；
 5. 生成 SHA-256 校验文件；
-6. 上传 Artifacts；推送 `v*` 标签时自动创建 GitHub Release。
+6. 直接把安装包、便携包、校验文件作为**独立 Release 资产**上传，不再把多个包合进一个 Artifacts 压缩包。
 
 触发方式：
 
 - 手动：Actions → `Build installer and portable` → Run workflow，可填版本号（默认 `1.0.0`）。
 - 推送标签：`git tag v1.0.0 && git push origin v1.0.0`。
-- 推送到 `main` / `master` 或提 PR 时只构建并上传 Artifacts，不发布 Release。
+- 推送到 `main` / `master`：自动创建/更新 `v<version>-build.<run_number>` Release。
+- Pull Request：只构建验证，不发布 Release。
 
-产物命名：
+Release 中三个资产分别独立：
 
 ```text
 ReskyGenshinWidget-Setup-<version>.exe
 ReskyGenshinWidget-Portable-<version>.zip
 SHA256SUMS.txt
 ```
+
+安装包是单个 `.exe`，便携包本身必须是 `.zip`（解压即用）；两者不会再次被合并成一个压缩包。
 
 
 > 本仓库开发机上使用了工作区内的本地 .NET 8 SDK（`.dotnet`）；普通开发机安装 .NET 8 SDK 后直接使用上面的命令即可。
