@@ -548,11 +548,13 @@
                         <StackPanel Spacing="13">
                             <Grid>
                                 <StackPanel Spacing="2">
-                                    <TextBlock Text="连接米游社"
+                                    <TextBlock x:Name="SettingsTitleText"
+                                               Text="连接米游社"
                                                FontSize="20"
                                                FontWeight="SemiBold"
                                                Foreground="{StaticResource TextPrimaryBrush}" />
-                                    <TextBlock Text="读取原神实时便笺"
+                                    <TextBlock x:Name="SettingsSubtitleText"
+                                               Text="读取原神实时便笺"
                                                FontSize="11"
                                                Foreground="{StaticResource TextMutedBrush}" />
                                 </StackPanel>
@@ -565,6 +567,7 @@
                                 </Button>
                             </Grid>
 
+                            <StackPanel x:Name="LoginPanel" Spacing="13">
                             <Button x:Name="QrLoginButton"
                                     Content="扫码登录米游社（推荐）"
                                     HorizontalAlignment="Stretch"
@@ -639,6 +642,52 @@
                                     HorizontalAlignment="Stretch"
                                     Style="{StaticResource SecondaryButtonStyle}"
                                     Click="DetectButton_Click" />
+                            </StackPanel>
+
+                            <Border x:Name="AccountPanel"
+                                    Visibility="Collapsed"
+                                    Background="#F7F9FC"
+                                    BorderBrush="#E3E9F2"
+                                    BorderThickness="1"
+                                    CornerRadius="12"
+                                    Padding="14">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="已登录账号"
+                                               FontSize="10"
+                                               Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock x:Name="AccountNameText"
+                                               FontSize="16"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock x:Name="AccountUidText"
+                                               FontSize="10.5"
+                                               Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <Grid ColumnSpacing="8" Margin="0,2,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Button Content="复制 Cookie"
+                                                HorizontalAlignment="Stretch"
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                Click="CopyCookieButton_Click" />
+                                        <Button Grid.Column="1"
+                                                Content="注销登录"
+                                                HorizontalAlignment="Stretch"
+                                                Background="#FEF2F2"
+                                                Foreground="#B42318"
+                                                BorderBrush="#FECACA"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Padding="14,9"
+                                                Click="LogoutButton_Click" />
+                                    </Grid>
+                                    <TextBlock Text="Cookie 使用 Windows DPAPI 加密保存在本机；复制后请勿发给他人。"
+                                               FontSize="9"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
 
                             <Grid ColumnSpacing="10">
                                 <Grid.ColumnDefinitions>

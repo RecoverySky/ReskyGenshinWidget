@@ -13,6 +13,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Windows.ApplicationModel.DataTransfer;
 using Windows.Graphics;
 using Windows.UI;
 using WinRT.Interop;
@@ -1309,6 +1310,86 @@ public sealed partial class MainWindow : Window
         }
 
         RebuildComponentSettings();
+        UpdateAccountPanel();
+    }
+
+    private void UpdateAccountPanel()
+    {
+        var cookie = _store.GetCookie(_settings);
+        var loggedIn = _settings.IsConfigured && !string.IsNullOrWhiteSpace(cookie);
+
+        LoginPanel.Visibility = loggedIn ? Visibility.Collapsed : Visibility.Visible;
+        AccountPanel.Visibility = loggedIn ? Visibility.Visible : Visibility.Collapsed;
+        SettingsTitleText.Text = loggedIn ? "账号与设置" : "连接米游社";
+        SettingsSubtitleText.Text = loggedIn ? "已登录米游社，可复制 Cookie 或注销账号" : "读取原神实时便笺";
+
+        if (!loggedIn)
+        {
+            return;
+        }
+
+        AccountNameText.Text = string.IsNullOrWhiteSpace(_settings.Nickname)
+            ? "米游社账号"
+            : _settings.Nickname;
+        var serverName = Servers.FirstOrDefault(s => string.Equals(s.Key, _settings.Server, StringComparison.Ordinal))?.DisplayName
+            ?? _settings.Server;
+        AccountUidText.Text = $"UID {_settings.Uid} · {serverName}";
+    }
+
+    private void CopyCookieButton_Click(object sender, RoutedEventArgs e)
+    {
+        var cookie = _store.GetCookie(_settings);
+        if (string.IsNullOrWhiteSpace(cookie))
+        {
+            SetSettingsStatus("没有可复制的 Cookie，请重新登录。", true);
+            return;
+        }
+
+        try
+        {
+            var package = new DataPackage();
+            package.SetText(cookie);
+            Clipboard.SetContent(package);
+            Clipboard.Flush();
+            SetSettingsStatus("Cookie 已复制到剪贴板，请勿发给他人。");
+        }
+        catch (Exception ex)
+        {
+            SetSettingsStatus($"复制失败：{ex.Message}", true);
+        }
+    }
+
+    private async void LogoutButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new ContentDialog
+        {
+            Title = "注销登录",
+            Content = "注销后会删除本机保存的 Cookie 和角色信息，需要重新扫码才能读取实时便笺。",
+            PrimaryButtonText = "注销",
+            CloseButtonText = "取消",
+            DefaultButton = ContentDialogButton.Close,
+            XamlRoot = RootGrid.XamlRoot,
+        };
+
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary)
+        {
+            return;
+        }
+
+        _store.SetCookie(_settings, null);
+        _settings.Uid = string.Empty;
+        _settings.Server = string.Empty;
+        _settings.Nickname = string.Empty;
+        _settings.Level = 0;
+        _store.Save(_settings);
+
+        _riskCooldownUntil = DateTimeOffset.MinValue;
+        _hasRealData = false;
+        _demoMode = true;
+        ViewModel.SetAccount(null, null, null);
+        ShowDemo();
+        PopulateSettingsForm();
+        SetSettingsStatus("已注销，可重新扫码登录。");
     }
 
     private void SelectServer(string? key)
