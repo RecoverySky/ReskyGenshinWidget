@@ -261,7 +261,11 @@ public sealed class SettingsStore
 
         if (string.IsNullOrWhiteSpace(settings.DeviceId))
         {
-            settings.DeviceId = Guid.NewGuid().ToString("N");
+            settings.DeviceId = DeviceIdentity.New();
+        }
+        else
+        {
+            settings.DeviceId = DeviceIdentity.Normalize(settings.DeviceId);
         }
 
         var order = new List<string>();

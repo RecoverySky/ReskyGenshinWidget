@@ -58,11 +58,8 @@ public partial class App : Application
                 store.TrySave(settings, out _);
             }
             await Services.DeviceFingerprintService.InitializeAsync(settings.DeviceId);
-            if (!string.Equals(settings.DeviceId, Services.DeviceFingerprintService.DeviceId, StringComparison.Ordinal))
-            {
-                settings.DeviceId = Services.DeviceFingerprintService.DeviceId;
-                store.TrySave(settings, out _);
-            }
+            settings.DeviceId = Services.DeviceFingerprintService.DeviceId;
+            store.TrySave(settings, out _);
 
             _window = new MainWindow();
             _window.Activate();

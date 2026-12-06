@@ -38,13 +38,16 @@ public static class DeviceFingerprintService
     {
         EnsureLoaded();
 
-        if (!string.IsNullOrWhiteSpace(preferredDeviceId)
-            && !string.Equals(_profile!.Id, preferredDeviceId, StringComparison.Ordinal))
+        var preferred = string.IsNullOrWhiteSpace(preferredDeviceId)
+            ? null
+            : DeviceIdentity.Normalize(preferredDeviceId);
+
+        if (preferred is not null && !DeviceIdentity.Same(_profile!.Id, preferred))
         {
             // 设备号由登录会话决定；指纹必须用同一个 device_id 生成，不能各生成一个。
             var profile = new DeviceProfile
             {
-                Id = preferredDeviceId.Trim(),
+                Id = preferred,
                 Fp = CreateFallbackFp(),
                 Oaid = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant(),
                 SeedId = Guid.NewGuid().ToString(),
@@ -54,6 +57,15 @@ public static class DeviceFingerprintService
             {
                 _profile = profile;
                 Save(profile);
+            }
+        }
+        else if (preferred is not null && !string.Equals(_profile!.Id, preferred, StringComparison.Ordinal))
+        {
+            // 兼容旧版 32 位无连字符设备号：只改格式，保留已注册的 device_fp。
+            lock (Gate)
+            {
+                _profile!.Id = preferred;
+                Save(_profile);
             }
         }
 
@@ -144,7 +156,7 @@ public static class DeviceFingerprintService
 
             var created = new DeviceProfile
             {
-                Id = Guid.NewGuid().ToString("N"),
+                Id = DeviceIdentity.New(),
                 Fp = CreateFallbackFp(),
                 Oaid = Convert.ToHexString(RandomNumberGenerator.GetBytes(16)).ToLowerInvariant(),
                 SeedId = Guid.NewGuid().ToString(),

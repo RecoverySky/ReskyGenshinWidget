@@ -26,8 +26,8 @@ public sealed class MiHoYoQrLoginService : IDisposable
     public MiHoYoQrLoginService(string deviceId)
     {
         _deviceId = string.IsNullOrWhiteSpace(deviceId)
-            ? Guid.NewGuid().ToString("N")
-            : deviceId.Trim();
+            ? DeviceIdentity.New()
+            : DeviceIdentity.Normalize(deviceId);
         // 创建与轮询必须使用同一设备指纹，否则 passport 会以 -3503 拒绝。
         _deviceName = "Xiaomi 14";
         _deviceModel = "23127PN0CC";

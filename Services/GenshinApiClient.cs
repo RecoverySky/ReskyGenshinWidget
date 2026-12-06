@@ -116,7 +116,11 @@ public sealed class GenshinApiClient : IDisposable
 
         if (string.IsNullOrWhiteSpace(deviceId))
         {
-            deviceId = Guid.NewGuid().ToString("N");
+            deviceId = DeviceIdentity.New();
+        }
+        else
+        {
+            deviceId = DeviceIdentity.Normalize(deviceId);
         }
 
         // DS2 要求 query 按键名字母序排列；URL 与签名使用同一顺序，避免服务端重排后校验失败。
