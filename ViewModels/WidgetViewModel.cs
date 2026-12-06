@@ -161,6 +161,7 @@ public sealed class WidgetViewModel : ObservableObject
             if (SetProperty(ref _isDemo, value))
             {
                 OnPropertyChanged(nameof(DemoVisibility));
+                OnPropertyChanged(nameof(DemoBannerVisibility));
             }
         }
     }
