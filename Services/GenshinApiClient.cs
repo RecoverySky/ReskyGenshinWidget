@@ -561,6 +561,11 @@ public sealed class GenshinApiClient : IDisposable
     {
         request.Headers.TryAddWithoutValidation("Cookie", cookie);
         request.Headers.TryAddWithoutValidation("Accept", "application/json, text/plain, */*");
+        request.Headers.TryAddWithoutValidation("Accept-Encoding", "gzip, deflate");
+        request.Headers.TryAddWithoutValidation("Accept-Language", "zh-CN,zh;q=0.9,en-US;q=0.8,en;q=0.7");
+        request.Headers.TryAddWithoutValidation("Sec-Fetch-Site", "same-site");
+        request.Headers.TryAddWithoutValidation("Sec-Fetch-Mode", "cors");
+        request.Headers.TryAddWithoutValidation("Sec-Fetch-Dest", "empty");
         request.Headers.TryAddWithoutValidation("User-Agent", overseas ? OsUserAgent : CnUserAgent);
         request.Headers.TryAddWithoutValidation("x-rpc-app_version", overseas ? OsAppVersion : CnAppVersion);
         request.Headers.TryAddWithoutValidation("x-rpc-client_type", "5");
@@ -586,6 +591,7 @@ public sealed class GenshinApiClient : IDisposable
             request.Headers.TryAddWithoutValidation("x-rpc-channel", "miyousheluodi");
             request.Headers.TryAddWithoutValidation("x-rpc-signgame", "hk4e");
             request.Headers.TryAddWithoutValidation("x-rpc-verify_key", "bll8iq97cem8");
+            request.Headers.TryAddWithoutValidation("x-rpc-page", "v7.2.2-gr-cn_#/ys/daily");
         }
 
         if (!string.IsNullOrWhiteSpace(ds))
