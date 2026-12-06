@@ -123,7 +123,9 @@ jobs:
               throw "ISCC.exe not found. Inno Setup installation failed."
           }
 
-          & $iscc "/DMyAppVersion=${{ steps.version.outputs.version }}" "installer/ReskyGenshinWidget.iss"
+          $payload = (Resolve-Path $env:PAYLOAD_DIR).Path
+          $output  = (Resolve-Path "dist").Path
+          & $iscc "/DMyAppVersion=${{ steps.version.outputs.version }}" "/DPayloadDir=$payload" "/DOutputDir=$output" "installer/ReskyGenshinWidget.iss"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           $setup = "dist/ReskyGenshinWidget-Setup-${{ steps.version.outputs.version }}.exe"
