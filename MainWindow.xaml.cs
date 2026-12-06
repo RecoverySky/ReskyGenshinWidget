@@ -1718,9 +1718,36 @@ public sealed partial class MainWindow : Window
     private async void SaveSettingsButton_Click(object sender, RoutedEventArgs e)
     {
         var rawCookie = CookieBox.Text.Trim();
+
+        // 未登录时仍然允许保存外观、刷新间隔、开机启动和组件布局。
         if (rawCookie.Length == 0 && string.IsNullOrEmpty(_settings.CookieEncrypted))
         {
-            SetSettingsStatus("请先粘贴米游社 Cookie", error: true);
+            try
+            {
+                _settings.RefreshMinutes = RefreshMinutesOptions[Math.Clamp(RefreshBox.SelectedIndex, 0, RefreshMinutesOptions.Length - 1)];
+                _settings.StartWithWindows = StartWithWindowsSwitch.IsOn;
+                var startupError = StartupService.Apply(_settings.StartWithWindows);
+                _settings.BackdropMode = AppearanceBox.SelectedIndex == 1 ? "blur" : "liquid";
+                _settings.BackdropOpacity = Math.Clamp(OpacitySlider.Value / 100.0, 0.1, 1.0);
+                _store.Save(_settings);
+
+                ApplyComponentLayout();
+                ApplyAppearance();
+                ViewModel.SetRefreshMinutes(_settings.RefreshMinutes);
+
+                if (startupError is not null)
+                {
+                    ViewModel.SetError("设置已保存。开机启动写入失败，请检查系统权限后重新开启开机启动。");
+                }
+
+                SettingsOverlay.Visibility = Visibility.Collapsed;
+                ApplyWindowLayer();
+            }
+            catch (Exception ex)
+            {
+                SetSettingsStatus("保存失败：" + FriendlyError(ex), error: true);
+            }
+
             return;
         }
 
