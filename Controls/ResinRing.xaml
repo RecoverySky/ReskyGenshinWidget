@@ -1,0 +1,22 @@
+<UserControl
+    x:Class="ReskyGenshinWidget.Controls.ResinRing"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    UseLayoutRounding="True">
+
+    <Grid x:Name="Root" Background="Transparent">
+        <Path x:Name="TrackPath"
+              StrokeLineJoin="Round"
+              StrokeStartLineCap="Round"
+              StrokeEndLineCap="Round" />
+        <Path x:Name="GlowPath"
+              Opacity="0.22"
+              StrokeLineJoin="Round"
+              StrokeStartLineCap="Round"
+              StrokeEndLineCap="Round" />
+        <Path x:Name="ProgressPath"
+              StrokeLineJoin="Round"
+              StrokeStartLineCap="Round"
+              StrokeEndLineCap="Round" />
+    </Grid>
+</UserControl>

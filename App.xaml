@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Application
+    x:Class="ReskyGenshinWidget.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="using:ReskyGenshinWidget.Converters">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+
+            <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F4F7FF" />
+            <SolidColorBrush x:Key="TextSecondaryBrush" Color="#DCE6F5" />
+            <SolidColorBrush x:Key="TextMutedBrush" Color="#B8C4D8" />
+            <SolidColorBrush x:Key="GoldBrush" Color="#F4C97A" />
+            <SolidColorBrush x:Key="DangerBrush" Color="#FF8B8B" />
+            <SolidColorBrush x:Key="CardBrush" Color="#4D0B1220" />
+            <SolidColorBrush x:Key="CardBorderBrush" Color="#45FFFFFF" />
+            <SolidColorBrush x:Key="TrackBrush" Color="#33304F" />
+
+            <LinearGradientBrush x:Key="ResinGradientBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#79E7FF" Offset="0" />
+                <GradientStop Color="#9B8CFF" Offset="0.55" />
+                <GradientStop Color="#FFD27A" Offset="1" />
+            </LinearGradientBrush>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
