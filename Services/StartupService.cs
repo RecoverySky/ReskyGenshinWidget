@@ -11,8 +11,10 @@ namespace ReskyGenshinWidget.Services;
 public static class StartupService
 {
     private const string RunKeyPath = @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string ValueName = "ReskyGenshinWidget";
     private const string LegacyValueName = "GenshinWidget";
+
+    private static string ValueName =>
+        AppInfo.IsPortable ? "ReskyGenshinWidgetPortable" : "ReskyGenshinWidget";
 
     public static string ExecutablePath
     {
@@ -32,9 +34,9 @@ public static class StartupService
     private static string StartupFolder =>
         Environment.GetFolderPath(Environment.SpecialFolder.Startup);
 
-    private static string ShortcutPath => Path.Combine(StartupFolder, "ReskyGenshinWidget.lnk");
+    private static string ShortcutPath => Path.Combine(StartupFolder, $"{ValueName}.lnk");
 
-    private static string CommandPath => Path.Combine(StartupFolder, "ReskyGenshinWidget.cmd");
+    private static string CommandPath => Path.Combine(StartupFolder, $"{ValueName}.cmd");
 
     public static bool IsEnabled()
     {

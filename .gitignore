@@ -1,6 +1,12 @@
 bin/
 obj/
 publish/
+dist/
+data/
 *.user
 *.suo
 .vs/
+*.log
+portable.mode
+installer/*.exe
+_installtest*/

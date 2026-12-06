@@ -49,7 +49,14 @@ public partial class App : Application
         try
         {
             var store = new Services.SettingsStore();
+            var firstRun = !store.Exists;
             var settings = store.Load();
+            if (firstRun && Services.AppInfo.IsPortable)
+            {
+                // 便携版默认不写开机启动；用户仍可在设置里手动开启。
+                settings.StartWithWindows = false;
+                store.TrySave(settings, out _);
+            }
             await Services.DeviceFingerprintService.InitializeAsync(settings.DeviceId);
             if (!string.Equals(settings.DeviceId, Services.DeviceFingerprintService.DeviceId, StringComparison.Ordinal))
             {

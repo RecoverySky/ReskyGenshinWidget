@@ -31,6 +31,8 @@ public sealed class SettingsStore
 
     public string FilePath => _filePath;
 
+    public bool Exists => File.Exists(_filePath);
+
     /// <summary>
     /// 优先 %LOCALAPPDATA%；在受限/便携环境（例如沙箱、只读用户目录）下回退到程序目录 data。
     /// </summary>

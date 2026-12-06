@@ -50,6 +50,17 @@
 
 要彻底消除“未知发布者”提示，需要购买受信任的代码签名证书（OV/EV）并对 exe 签名、积累 SmartScreen 信誉；本项目没有签名证书，因此不伪造签名，也不建议关闭系统 SmartScreen。
 
+## 安装版与便携版
+
+发布目录提供两种形式：
+
+| 版本 | 文件 | 特点 |
+| --- | --- | --- |
+| 安装版 | `ReskyGenshinWidget-Setup-1.0.0.exe` | 安装到 `%LOCALAPPDATA%\Programs\ReskyGenshinWidget`，创建开始菜单/可选桌面快捷方式，写入标准卸载项，可在“设置 → 应用”中卸载 |
+| 便携版 | `ReskyGenshinWidget-Portable-1.0.0.zip` | 解压即用，带 `portable.mode` 标记；数据在程序目录 `data`，默认不写开机启动、不写注册表 |
+
+安装版和便携版共用同一套程序与扫码登录。便携版放在 U 盘或任意可写目录即可运行；安装版适合固定使用。
+
 ## 环境要求
 
 | 项目 | 要求 |
@@ -66,33 +77,69 @@
 在仓库根目录执行：
 
 ```powershell
-dotnet build .\ReskyGenshinWidget\ReskyGenshinWidget.csproj -p:Platform=x64
+dotnet build .\ReskyGenshinWidget.csproj -p:Platform=x64
 ```
 
 构建产物：
 
 ```text
-ReskyGenshinWidget\bin\x64\Debug\net8.0-windows10.0.19041.0\win-x64\ReskyGenshinWidget.exe
+bin\x64\Debug\net8.0-windows10.0.19041.0\win-x64\ReskyGenshinWidget.exe
 ```
 
 直接运行：
 
 ```powershell
-.\ReskyGenshinWidget\bin\x64\Debug\net8.0-windows10.0.19041.0\win-x64\ReskyGenshinWidget.exe
+.\bin\x64\Debug\net8.0-windows10.0.19041.0\win-x64\ReskyGenshinWidget.exe
 ```
 
 发布为自包含目录（目标机器无需安装 .NET）：
 
 ```powershell
-dotnet publish .\ReskyGenshinWidget\ReskyGenshinWidget.csproj `
+dotnet publish .\ReskyGenshinWidget.csproj `
   -c Release -p:Platform=x64 -r win-x64 `
   --self-contained true -p:PublishSingleFile=false `
-  -o .\publish
+  -o .\dist\ReskyGenshinWidget-win-x64
 ```
 
-发布后运行 `publish\ReskyGenshinWidget.exe`。
+发布后运行 `dist\ReskyGenshinWidget-win-x64\ReskyGenshinWidget.exe`。
 
-> **WinUI 3 发布注意**：`dotnet publish` 可能不会自动带上应用的 `ReskyGenshinWidget.pri`、`App.xbf`、`MainWindow.xbf`、`Controls\ResinRing.xbf`。若发布版启动即退出，并报 `XamlParseException: XAML parsing failed`，从 `bin\x64\Release\net8.0-windows10.0.19041.0\win-x64` 把这些文件按相同相对路径复制到发布目录即可。`dist` 中已给出可直接运行的 `ReskyGenshinWidget-win-x64.zip`（自包含、无账号数据）。
+> **WinUI 3 发布注意**：`dotnet publish` 可能不会自动带上应用的 `ReskyGenshinWidget.pri`、`App.xbf`、`MainWindow.xbf`、`Controls\ResinRing.xbf`。若发布版启动即退出，并报 `XamlParseException: XAML parsing failed`，从 `bin\x64\Release\net8.0-windows10.0.19041.0\win-x64` 把这些文件按相同相对路径复制到发布目录即可。GitHub Actions 已自动处理这一步。
+
+生成安装版（需要 Inno Setup 6，发布目录需已经在 `dist\ReskyGenshinWidget-win-x64`）：
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" `
+  /DMyAppVersion=1.0.0 `
+  .\installer\ReskyGenshinWidget.iss
+```
+
+生成便携版：在发布目录中放一个空的 `portable.mode`，再把目录压缩为 ZIP。便携版不会默认写开机启动，数据保存在程序目录 `data`。
+
+### GitHub Actions 自动构建
+
+仓库内置 [`.github/workflows/build.yml`](.github/workflows/build.yml)，在 `windows-latest` 上自动完成：
+
+1. `dotnet publish` 自包含 win-x64；
+2. 补齐 `.pri` / `.xbf`；
+3. 安装 Inno Setup 并编译安装包；
+4. 生成带 `portable.mode` 的便携包；
+5. 生成 SHA-256 校验文件；
+6. 上传 Artifacts；推送 `v*` 标签时自动创建 GitHub Release。
+
+触发方式：
+
+- 手动：Actions → `Build installer and portable` → Run workflow，可填版本号（默认 `1.0.0`）。
+- 推送标签：`git tag v1.0.0 && git push origin v1.0.0`。
+- 推送到 `main` / `master` 或提 PR 时只构建并上传 Artifacts，不发布 Release。
+
+产物命名：
+
+```text
+ReskyGenshinWidget-Setup-<version>.exe
+ReskyGenshinWidget-Portable-<version>.zip
+SHA256SUMS.txt
+```
+
 
 > 本仓库开发机上使用了工作区内的本地 .NET 8 SDK（`.dotnet`）；普通开发机安装 .NET 8 SDK 后直接使用上面的命令即可。
 
