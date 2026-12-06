@@ -11,10 +11,10 @@
 #define MyAppExeName "ReskyGenshinWidget.exe"
 #endif
 #ifndef PayloadDir
-#define PayloadDir "..\..\dist\ReskyGenshinWidget-win-x64"
+#define PayloadDir "..\dist\ReskyGenshinWidget-win-x64"
 #endif
 #ifndef OutputDir
-#define OutputDir "..\..\dist"
+#define OutputDir "..\dist"
 #endif
 
 [Setup]
