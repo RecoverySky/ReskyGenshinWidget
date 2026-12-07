@@ -1,25 +1,16 @@
 # ReskyGenshinWidget · 原神实时便笺
 
-一个无边框、可固定在桌面的 Windows 液态玻璃挂件，读取米游社「实时便笺」数据，集中展示原粹树脂恢复、每日委托、周本减免、探索派遣、洞天宝钱和质变仪状态。项目/程序集名：`ReskyGenshinWidget`。
-
-<p align="center">
-  <img src="docs/widget.png" width="300" alt="液态玻璃挂件" />
-  <img src="docs/blur.png" width="300" alt="高斯模糊效果" />
-  <img src="docs/settings.png" width="300" alt="设置面板" />
-  <img src="docs/qr-login.png" width="300" alt="扫码登录" />
-</p>
-
-> 截图使用内置演示数据（树脂上限按当前版本的 200 显示），未展示真实账号信息。
+一个无边框、可固定在桌面的 Windows 液态玻璃挂件，读取米游社「实时便笺」数据，集中展示原粹树脂恢复、每日委托、周本减免、探索派遣、洞天宝钱和质变仪状态。
 
 ## 功能
 
-- **原粹树脂**：270° 圆环显示当前/上限（默认按 200 计算），精确到秒的回满倒计时，按 8 分钟/点估算恢复速度；真实账号以接口返回的 `max_resin` 为准。
+- **原粹树脂**：270° 圆环显示当前/上限，精确到秒的回满倒计时，按 8 分钟/点估算恢复速度；真实账号以接口返回的 `max_resin` 为准。
 - **每日委托**：完成数/总数、剩余次数。
 - **周本减免**：本周剩余减免次数。
 - **探索派遣**：最多 5 支队伍，逐队显示角色头像、状态和剩余时间；头像直接使用便笺接口返回的 `avatar_side_icon`；完成时显示「待领取」。
 - **洞天宝钱 / 质变仪**：当前数量、回满倒计时；质变仪只展示接口返回的剩余天/时/分，不在本地逐秒递减。
 - **扫码登录（推荐）**：设置面板打开米游社二维码，用米游社 App 扫码确认后自动换取 Cookie、识别角色并保存，无需手动复制 Cookie。
-- **手动 Cookie**：仍保留粘贴 Cookie 的入口，方便国际服或扫码不可用时使用。
+- **手动 Cookie**：仍保留粘贴 Cookie 的入口，方便国际服或扫码不可用时使用。(需要有stoken)
 - **账号管理**：登录成功后设置页只显示账号信息，不再显示扫码/Cookie 输入；支持一键复制 Cookie 和注销登录。注销会删除本机 Cookie 与角色信息，重新扫码后才能读取真实便笺。
 - **自动刷新**：1 / 3 / 5 / 10 / 15 分钟可选；两次请求之间每秒本地倒计时，不反复请求接口。触发 `5003/1034` 风控时会在主界面自动弹出验证码，取消后暂停 30 分钟，避免循环验证加重风控。
 - **开机启动**：默认开启。设置中可关闭；通过当前用户 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` 注册，写入失败时回退到启动文件夹快捷方式，不需要管理员权限。
@@ -35,30 +26,14 @@
 - **演示模式**：未配置 Cookie 时展示一组可倒计时的演示数据，并在界面明确标注。
 - **本地加密**：Cookie 使用 Windows DPAPI（当前用户）加密后保存，不上传任何第三方服务器。
 
-## 首次启动与 SmartScreen
-
-发布包是未签名的自包含 exe。从浏览器下载的 ZIP 会带 Windows 的“网络来源”标记（Mark-of-the-Web），解压后直接运行 exe 时 SmartScreen 可能提示“无法识别的应用”。这不是病毒，也不影响程序功能。
-
-推荐做法：
-
-1. 解压后双击 **`启动原神便笺.cmd`**。它会先对程序目录执行 `Unblock-File` 去掉网络标记，再启动 `ReskyGenshinWidget.exe`，之后不会再弹 SmartScreen。
-2. 或者在解压前右键 ZIP → 属性 → 勾选“解除锁定” → 确定，再解压。
-3. 也可以对已解压目录执行：
-
-   ```powershell
-   Get-ChildItem -Path . -Recurse -File | Unblock-File
-   ```
-
-要彻底消除“未知发布者”提示，需要购买受信任的代码签名证书（OV/EV）并对 exe 签名、积累 SmartScreen 信誉；本项目没有签名证书，因此不伪造签名，也不建议关闭系统 SmartScreen。
-
 ## 安装版与便携版
 
 发布目录提供两种形式：
 
 | 版本 | 文件 | 特点 |
 | --- | --- | --- |
-| 安装版 | `ReskyGenshinWidget-Setup-1.0.0.exe` | 安装到 `%LOCALAPPDATA%\Programs\ReskyGenshinWidget`，创建开始菜单/可选桌面快捷方式，写入标准卸载项，可在“设置 → 应用”中卸载 |
-| 便携版 | `ReskyGenshinWidget-Portable-1.0.0.zip` | 解压即用，带 `portable.mode` 标记；数据在程序目录 `data`，默认不写开机启动、不写注册表 |
+| 安装版 | `ReskyGenshinWidget-Setup-x.x.x.exe` | 安装到 `%LOCALAPPDATA%\Programs\ReskyGenshinWidget`，创建开始菜单/可选桌面快捷方式，写入标准卸载项，可在“设置 → 应用”中卸载 |
+| 便携版 | `ReskyGenshinWidget-Portable-x.x.x.zip` | 解压即用，带 `portable.mode` 标记；数据在程序目录 `data`，默认不写开机启动、不写注册表 |
 
 安装版和便携版共用同一套程序与扫码登录。便携版放在 U 盘或任意可写目录即可运行；安装版适合固定使用。
 
@@ -110,7 +85,7 @@ dotnet publish .\ReskyGenshinWidget.csproj `
 
 ```powershell
 & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" `
-  /DMyAppVersion=1.0.0 `
+  /DMyAppVersion=1.1.0 `
   .\installer\ReskyGenshinWidget.iss
 ```
 
@@ -129,8 +104,8 @@ dotnet publish .\ReskyGenshinWidget.csproj `
 
 触发方式：
 
-- 手动：Actions → `Build installer and portable` → Run workflow，可填版本号（默认 `1.0.0`）。
-- 推送标签：`git tag v1.0.0 && git push origin v1.0.0`。
+- 手动：Actions → `Build installer and portable` → Run workflow，可填版本号（默认 `1.1.0`）。
+- 推送标签：`git tag v1.1.0 && git push origin v1.1.0`。
 - 推送到 `main` / `master`：自动创建/更新 `v<version>-build.<run_number>` Release。
 - Pull Request：只构建验证，不发布 Release。
 
@@ -236,9 +211,8 @@ ReskyGenshinWidget/
 
 ## 已知限制
 
-- 非打包应用，没有 MSIX 安装包；直接运行 exe 即可。
 - 当前只支持单个账号，不支持多账号切换。
-- 关闭窗口即退出，没有托盘/开机自启；退出后计时停止。
+- 关闭窗口即退出，没有托盘；退出后计时停止。
 - 实时便笺是非官方接口，米游社可能调整签名、风控或字段；若出现 `10001`、`-1`、`1034` 等错误，通常需要重新登录并更新 Cookie。
 - 国际服接口在部分网络环境下可能不可达，需要自行保证网络连通。
 - 仅支持原神，不包含崩坏：星穹铁道等其它游戏。
@@ -249,14 +223,8 @@ ReskyGenshinWidget/
 **一直显示「演示模式」**  
 说明还没有保存有效 Cookie。打开设置扫码登录或粘贴 Cookie，保存后会切换为真实数据。
 
-**提示登录失效 / retcode 10001**  
-Cookie 过期或不完整。重新扫码登录，或重新复制新的 `ltuid_v2`、`ltoken_v2`、`cookie_token_v2` 后再保存。
-
 **提示「米游社触发了安全验证（5003）」**  
 最常见原因是 `x-rpc-device_fp` 缺失或使用了全 0 占位值。程序启动时会先从 public-data-api 获取服务器指纹并缓存到 `data/device.json`；可打开该文件确认 `fp` 是 12–16 位十六进制，而不是 10 位数字兜底。确认后仍出现 5003，先停止反复刷新，等待 30–60 分钟；若仍不行，建议等待 24 小时或更换网络出口再试。
-
-**自动识别角色失败**  
-先确认扫码登录已完成；仍失败时手动填写 UID 并选择区服。便笺接口本身不依赖角色列表。
 
 **窗口在 150% 缩放下被裁切**  
 请使用当前版本；窗口尺寸已按 DPI 缩放。若仍异常，删除设置文件中的窗口坐标后重启。

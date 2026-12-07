@@ -9,7 +9,7 @@
     <Product>ReskyGenshinWidget</Product>
     <AssemblyTitle>ReskyGenshinWidget</AssemblyTitle>
     <Description>原神实时便笺桌面挂件</Description>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Platforms>x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>

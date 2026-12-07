@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "版本号（x.y.z，例如 1.0.0）"
+        description: "版本号（x.y.z，例如 1.1.0）"
         required: false
-        default: "1.0.0"
+        default: "1.1.0"
         type: string
 
 permissions:
@@ -54,7 +54,7 @@ jobs:
         id: version
         shell: pwsh
         run: |
-          $version = "1.0.0"
+          $version = "1.1.0"
           $isTag = $env:GITHUB_REF_TYPE -eq "tag"
           if ($isTag) {
               $version = $env:GITHUB_REF_NAME -replace '^v', ''
@@ -63,8 +63,8 @@ jobs:
           }
 
           if ($version -notmatch '^\d+\.\d+\.\d+$') {
-              Write-Warning "Version '$version' is not x.y.z; falling back to 1.0.0."
-              $version = "1.0.0"
+              Write-Warning "Version '$version' is not x.y.z; falling back to 1.1.0."
+              $version = "1.1.0"
           }
 
           if ($isTag) {
