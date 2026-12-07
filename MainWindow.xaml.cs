@@ -210,7 +210,7 @@ public sealed partial class MainWindow : Window
                 return;
             }
 
-            var note = await FetchNoteWithCaptchaAsync(cookie, allowCaptcha: allowCaptcha);
+            var note = await FetchNoteWithCaptchaAsync(cookie, allowCaptcha: true);
 
             ViewModel.SetAccount(_settings.Nickname, _settings.Uid, _settings.Server);
             ViewModel.Apply(note, DateTimeOffset.Now);
@@ -353,6 +353,12 @@ public sealed partial class MainWindow : Window
 
         _captchaBusy = true;
         _captchaTcs = new TaskCompletionSource<GeetestResult?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var wasOnDesktop = SettingsOverlay.Visibility != Visibility.Visible
+            && QrOverlay.Visibility != Visibility.Visible;
+        if (wasOnDesktop)
+        {
+            RaiseAboveDesktop();
+        }
         ExpandForCaptcha();
         CaptchaStatusText.Text = "正在加载安全验证…";
         CaptchaOverlay.Visibility = Visibility.Visible;
@@ -476,6 +482,10 @@ public sealed partial class MainWindow : Window
         {
             CaptchaOverlay.Visibility = Visibility.Collapsed;
             RestoreAfterCaptcha();
+            if (wasOnDesktop)
+            {
+                ApplyWindowLayer();
+            }
             _captchaTcs = null;
             _captchaBusy = false;
         }
