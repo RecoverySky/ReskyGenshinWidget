@@ -31,7 +31,7 @@ public sealed partial class MainWindow : Window
     private DispatcherQueueTimer? _dragTimer;
     private const int DwmwaUseImmersiveDarkMode = 20;
 
-    private static readonly int[] RefreshMinutesOptions = { 1, 3, 5, 10, 15 };
+    private static readonly int[] RefreshMinutesOptions = { 30, 60, 1440, 0 };
 
     private readonly GenshinApiClient _api = new();
     private readonly SettingsStore _store = new();
@@ -122,7 +122,7 @@ public sealed partial class MainWindow : Window
 
     public IReadOnlyList<string> RefreshOptions { get; } = new[]
     {
-        "1 分钟", "3 分钟", "5 分钟", "10 分钟", "15 分钟",
+        "30 分钟", "1 小时", "1 天", "不刷新",
     };
 
     public IReadOnlyList<string> AppearanceOptions { get; } = new[]
@@ -217,7 +217,7 @@ public sealed partial class MainWindow : Window
             ApplyComponentLayout();
             _hasRealData = true;
             _demoMode = false;
-            _nextRefreshAt = DateTimeOffset.Now.AddMinutes(_settings.RefreshMinutes);
+            ScheduleNextRefresh();
         }
         catch (Exception ex)
         {
@@ -242,13 +242,22 @@ public sealed partial class MainWindow : Window
             }
             _nextRefreshAt = ex is GenshinApiException risk && IsCaptchaRetcode(risk.Retcode) && _riskCooldownUntil > DateTimeOffset.Now
                 ? _riskCooldownUntil
-                : DateTimeOffset.Now.AddMinutes(Math.Max(1, _settings.RefreshMinutes));
+                : _settings.RefreshMinutes > 0
+                    ? DateTimeOffset.Now.AddMinutes(_settings.RefreshMinutes)
+                    : DateTimeOffset.MaxValue;
         }
         finally
         {
             _loading = false;
             ViewModel.IsLoading = false;
         }
+    }
+
+    private void ScheduleNextRefresh()
+    {
+        _nextRefreshAt = _settings.RefreshMinutes > 0
+            ? DateTimeOffset.Now.AddMinutes(_settings.RefreshMinutes)
+            : DateTimeOffset.MaxValue;
     }
 
     private static void LogCaptcha(string message)
@@ -1304,7 +1313,7 @@ public sealed partial class MainWindow : Window
         SelectServer(_settings.Server);
 
         var refreshIndex = Array.IndexOf(RefreshMinutesOptions, _settings.RefreshMinutes);
-        RefreshBox.SelectedIndex = refreshIndex >= 0 ? refreshIndex : 2;
+        RefreshBox.SelectedIndex = refreshIndex >= 0 ? refreshIndex : 0;
 
         _appearanceSync = true;
         try
@@ -1744,6 +1753,7 @@ public sealed partial class MainWindow : Window
                 ApplyComponentLayout();
                 ApplyAppearance();
                 ViewModel.SetRefreshMinutes(_settings.RefreshMinutes);
+                ScheduleNextRefresh();
 
                 if (startupError is not null)
                 {
@@ -1813,6 +1823,7 @@ public sealed partial class MainWindow : Window
             ApplyComponentLayout();
             ApplyAppearance();
             ViewModel.SetRefreshMinutes(_settings.RefreshMinutes);
+            ScheduleNextRefresh();
             ViewModel.SetAccount(_settings.Nickname, _settings.Uid, _settings.Server);
             SettingsOverlay.Visibility = Visibility.Collapsed;
             ApplyWindowLayer();

@@ -14,7 +14,7 @@ public sealed class WidgetSettings
 
     public int Level { get; set; }
 
-    public int RefreshMinutes { get; set; } = 5;
+    public int RefreshMinutes { get; set; } = 30;
 
     public bool AlwaysOnTop { get; set; } = true;
 

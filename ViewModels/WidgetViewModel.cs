@@ -210,7 +210,13 @@ public sealed class WidgetViewModel : ObservableObject
 
     public void SetRefreshMinutes(int minutes)
     {
-        RefreshHintText = $"每 {minutes} 分钟自动刷新";
+        RefreshHintText = minutes switch
+        {
+            0 => "自动刷新已关闭",
+            60 => "每 1 小时自动刷新",
+            1440 => "每 1 天自动刷新",
+            _ => $"每 {minutes} 分钟自动刷新",
+        };
     }
 
     public void SetAccount(string? nickname, string? uid, string? serverName)

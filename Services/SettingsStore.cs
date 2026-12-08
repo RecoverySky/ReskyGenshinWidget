@@ -237,9 +237,9 @@ public sealed class SettingsStore
 
     private static void Sanitize(WidgetSettings settings)
     {
-        if (settings.RefreshMinutes is not (1 or 3 or 5 or 10 or 15))
+        if (settings.RefreshMinutes is not (30 or 60 or 1440 or 0))
         {
-            settings.RefreshMinutes = 5;
+            settings.RefreshMinutes = 30;
         }
 
         if (string.IsNullOrWhiteSpace(settings.Server))
